@@ -6,6 +6,7 @@ const port = Number(process.env.PORT || 3000);
 const recipient = process.env.CONTACT_RECIPIENT || 'alihusnin498@gmail.com';
 const required = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_FROM'];
 const missing = required.filter(name => !process.env[name]);
+const placeholderConfig = ['smtp.example.com', 'your-smtp-username', 'your-smtp-password', 'verified-sender@example.com'];
 const requests = new Map();
 
 app.use(express.json({ limit: '20kb' }));
@@ -31,7 +32,7 @@ app.post('/api/contact', async (request, response) => {
   if (!inquiry.name || inquiry.name.length < 2 || !emailPattern.test(inquiry.email) || !inquiry.projectType || inquiry.message.length < 15) {
     return response.status(400).json({ error: 'Please provide valid inquiry details.' });
   }
-  if (missing.length) return response.status(503).json({ error: 'Email service unavailable' });
+  if (missing.length || placeholderConfig.some(value => required.map(name => process.env[name]).includes(value))) return response.status(503).json({ error: 'Email service unavailable' });
   try {
     const transporter = nodemailer.createTransport({host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT), secure: Number(process.env.SMTP_PORT) === 465, auth: {user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD}});
     await transporter.sendMail({from: process.env.SMTP_FROM, to: recipient, replyTo: inquiry.email, subject: `New Project Inquiry — ${inquiry.projectType} — ${inquiry.name}`, text: `New Project Inquiry\n\nName:\n${inquiry.name}\n\nEmail:\n${inquiry.email}\n\nBusiness / Company:\n${inquiry.company || 'Not provided'}\n\nPhone / WhatsApp:\n${inquiry.phone || 'Not provided'}\n\nWebsite:\n${inquiry.website || 'Not provided'}\n\nProject Type:\n${inquiry.projectType}\n\nBudget:\n${inquiry.budget || 'Not specified'}\n\nTimeline:\n${inquiry.timeline || 'Not specified'}\n\nMessage:\n${inquiry.message}\n\nThis inquiry was submitted through Ali Husnain's portfolio website.`});

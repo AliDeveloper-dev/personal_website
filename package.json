@@ -9,9 +9,10 @@
     "server": "node --env-file=.env server.mjs",
     "start": "node --env-file=.env server.mjs",
     "build": "vite build",
+    "build:ghpages": "GH_PAGES=true vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "deploy": "gh-pages -d dist"
+    "deploy": "npm run build:ghpages && gh-pages -d dist"
   },
   "dependencies": {
     "express": "^5.2.1",

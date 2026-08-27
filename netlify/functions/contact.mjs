@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer';
 
 const recipient = process.env.CONTACT_RECIPIENT || 'alihusnin498@gmail.com';
 const requests = new Map();
+const placeholderConfig = ['smtp.example.com', 'your-smtp-username', 'your-smtp-password', 'verified-sender@example.com'];
 const clean = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -28,7 +29,7 @@ export default async function handler(event) {
     return json(400, { success: false, message: 'Please provide valid inquiry details.' });
   }
   const required = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_FROM'];
-  if (required.some(name => !process.env[name])) return json(503, { success: false, message: 'Email service unavailable.' });
+  if (required.some(name => !process.env[name]) || placeholderConfig.some(value => required.map(name => process.env[name]).includes(value))) return json(503, { success: false, message: 'Email service unavailable.' });
 
   try {
     const transporter = nodemailer.createTransport({
